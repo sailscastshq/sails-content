@@ -3,6 +3,7 @@ const path = require('path')
 const matter = require('gray-matter')
 const showdown = require('showdown')
 const ejs = require('ejs')
+const pagePath = require('./page-path')
 
 function render(filePath, config) {
   const fileContent = fs.readFileSync(filePath, 'utf8')
@@ -10,6 +11,15 @@ function render(filePath, config) {
 
   const layout = data.layout || config.layout
   const layoutDir = path.dirname(layout)
+
+  // The page's own slug and URL path, so a layout can build its canonical
+  // link, `og:url` or structured data without repeating them in frontmatter.
+  // Goes first below, so that an app's own `page` local still wins.
+  const { slug, path: urlPath } = pagePath(
+    path.basename(filePath),
+    config.inputDir || path.dirname(filePath)
+  )
+  const page = { slug, path: urlPath }
 
   const converter = new showdown.Converter({
     ghCompatibleHeaderId: true,
@@ -28,6 +38,7 @@ function render(filePath, config) {
     return ejs.render(
       fs.readFileSync(resolvedPath, 'utf8'),
       {
+        page,
         ...config.locals,
         ...locals,
         data,
@@ -42,6 +53,7 @@ function render(filePath, config) {
   const renderedHtml = ejs.render(
     layoutContent,
     {
+      page,
       ...config.locals,
       data,
       content: htmlContent,

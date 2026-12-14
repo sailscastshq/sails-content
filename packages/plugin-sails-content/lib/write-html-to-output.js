@@ -1,12 +1,9 @@
 const fs = require('fs')
 const path = require('path')
+const pagePath = require('./page-path')
 
 function writeHtmlToOutput(renderedHtml, mdFile, inputDir) {
-  const outputDirName = path.basename(mdFile, path.extname(mdFile))
-  const parentDirName = inputDir !== 'content' ? path.basename(inputDir) : ''
-  const outputDirectory = parentDirName
-    ? path.join('.tmp', 'public', parentDirName, outputDirName)
-    : path.join('.tmp', 'public', outputDirName)
+  const { outputDirectory } = pagePath(mdFile, inputDir)
 
   fs.mkdirSync(outputDirectory, { recursive: true })
 
