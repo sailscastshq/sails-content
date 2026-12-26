@@ -4,7 +4,7 @@
   "description": "Sails hook for Sails Content",
   "main": "lib/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/**/*.test.js"
   },
   "author": "Kelvin Omereshone <kelvin@sailscasts.com>",
   "license": "MIT",

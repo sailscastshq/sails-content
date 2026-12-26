@@ -21,6 +21,18 @@ module.exports = function defineSailsContentHook(sails) {
       sails.log.info('Initializing custom hook (`sails-content`)')
 
       if (sails.config.content.output == 'static') {
+        // Shipwright's Rsbuild build is what generates the pages
+        if (!sails.hooks.shipwright) {
+          sails.log.warn(
+            'sails-content: Not generating pages because `sails-hook-shipwright` is disabled or not installed.'
+          )
+          return
+        }
+
+        const { build } = sails.config.shipwright
+        // Shipwright isn't building anything, e.g. the pages already exist
+        if (!build) return
+
         sails.config.content.locals = sails.config.views.locals || {}
 
         sails.config.content.locals.shipwright = {
@@ -28,9 +40,10 @@ module.exports = function defineSailsContentHook(sails) {
           styles: sails.hooks.shipwright.styles
         }
 
-        sails.config.shipwright.build.plugins.push(
+        build.plugins = [
+          ...(build.plugins || []),
           pluginSailsContent(sails.config.content)
-        )
+        ]
       }
     }
   }
